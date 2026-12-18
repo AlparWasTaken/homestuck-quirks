@@ -83,13 +83,26 @@ function applyReplacements(text: string): string {
     return text;
 }
 
-const onBeforeSend: MessageSendListener = (channelId, message) => {
+function applyQuirks(text: string): string {
+    return applyReplacements(applyCaseStyle(text));
+}
+
+function transformMessage(text: string): string {
+    // Keep URL tokens byte-for-byte unchanged; only transform surrounding prose.
+    const segments = text.split(/((?:https?:\/\/|www\.|mailto:)[^\s<>]+)/gi);
+    const hasProse = segments.some((segment, index) => index % 2 === 0 && segment.trim().length > 0);
+    if (!hasProse) return text;
+
+    const content = segments.map((segment, index) => index % 2 === 1 ? segment : applyQuirks(segment)).join("");
+    return `${settings.store.prefix}${content}${settings.store.suffix}`;
+}
+
+const onBeforeSend: MessageSendListener = (channelId, message, options, props) => {
     const guildId = ChannelStore.getChannel(channelId)?.guild_id;
     if (!guildId || !getAllowedGuildIds().has(guildId) || !message.content) return;
+    if (props.hasAttachments || options.attachmentsToUpload?.length) return;
 
-    let content = applyCaseStyle(message.content);
-    content = applyReplacements(content);
-    message.content = `${settings.store.prefix}${content}${settings.store.suffix}`;
+    message.content = transformMessage(message.content);
 };
 
 export default definePlugin({
