@@ -1,7 +1,8 @@
 import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { addMessagePreSendListener, removeMessagePreSendListener } from "@api/MessageEvents";
 import { definePluginSettings } from "@api/Settings";
-import { ChannelStore } from "@webpack/common";
+import { ChannelStore, Menu } from "@webpack/common";
+import type { NavContextMenuPatchCallback } from "@api/ContextMenu";
 import definePlugin, { OptionType, type IconComponent } from "@utils/types";
 import type { MessageSendListener } from "@api/MessageEvents";
 
@@ -138,12 +139,46 @@ const HomestuckChatButton: ChatBarButtonFactory = ({ isMainChat, channel }) => {
     return <ChatBarButton tooltip={enabled ? "Turn Homestuck quirks off in this server" : "Turn Homestuck quirks on in this server"} onClick={() => toggleCurrentGuild(guildId)}><HomestuckIcon /></ChatBarButton>;
 };
 
+const GuildContextMenu: NavContextMenuPatchCallback = (children, { guild }) => {
+    if (!guild) return;
+    const enabled = getAllowedGuildIds().has(guild.id);
+    children.push(
+        <Menu.MenuGroup>
+            <Menu.MenuCheckboxItem
+                id="homestuck-toggle"
+                label="Homestuck Quirks"
+                checked={enabled}
+                action={() => toggleCurrentGuild(guild.id)}
+            />
+        </Menu.MenuGroup>
+    );
+};
+
+const GroupDMContextMenu: NavContextMenuPatchCallback = (children, { channel }) => {
+    if (!channel?.guild_id) return;
+    const enabled = getAllowedGuildIds().has(channel.guild_id);
+    children.push(
+        <Menu.MenuGroup>
+            <Menu.MenuCheckboxItem
+                id="homestuck-toggle"
+                label="Homestuck Quirks"
+                checked={enabled}
+                action={() => toggleCurrentGuild(channel.guild_id)}
+            />
+        </Menu.MenuGroup>
+    );
+};
+
 export default definePlugin({
     name: "HomestuckQuirks",
     description: "Configurable Homestuck typing quirks with presets and a server chat toggle.",
     authors: [{ name: "Local user", id: 0n }],
     settings,
     chatBarButton: { icon: HomestuckIcon, render: HomestuckChatButton },
+    contextMenus: {
+        "guild-context": GuildContextMenu,
+        "gdm-context": GroupDMContextMenu
+    },
     start() { addMessagePreSendListener(onBeforeSend); },
     stop() { removeMessagePreSendListener(onBeforeSend); }
 });
