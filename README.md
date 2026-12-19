@@ -1,6 +1,8 @@
 # Homestuck Quirks (Vencord user plugin)
 
-A small custom plugin for Vesktop/Vencord. It transforms **your outgoing text messages** only in the server IDs you allow. It does not change DMs or other users' messages, leaves URL tokens untouched, and skips messages that include file uploads.
+A small custom plugin for Vesktop/Vencord.
+
+This v1.1.0 release adds built-in character presets and per-server chat toggling. It transforms **your outgoing text messages** only in the server IDs you allow. It does not change DMs or other users' messages, leaves URL tokens untouched, and skips messages that include file uploads.
 
 This archive includes both the plugin source and a **prebuilt Vencord `dist` bundle** at `prebuilt/dist`. The prebuilt bundle was built from Vencord commit `6955774` on 2026-12-18 for the Vesktop Flatpak setup used here (Vesktop 1.7.2). Custom Vencord builds are version-sensitive; if it fails after a Vesktop update or on another setup, build from source using the instructions below.
 
